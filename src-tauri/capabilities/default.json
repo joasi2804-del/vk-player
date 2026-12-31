@@ -1,0 +1,7 @@
+{
+  "identifier": "default",
+  "description": "Default capability for the VK Player window",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
+

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VK Player</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="titlebar" id="titlebar">
+      <div class="brand">
+        <img class="brand-icon" src="assets/app-icon.png" alt="" draggable="false">
+        <span class="brand-name">VK Player</span>
+      </div>
+      <div class="win-controls">
+        <button class="win-btn" id="winMin" type="button" aria-label="Свернуть" title="Свернуть"><span data-icon="minimize-2"></span></button>
+        <button class="win-btn" id="winMax" type="button" aria-label="Развернуть" title="Развернуть"><span data-icon="square"></span></button>
+        <button class="win-btn win-close" id="winClose" type="button" aria-label="Закрыть" title="Закрыть"><span data-icon="x"></span></button>
+      </div>
+    </header>
+
+    <div class="workspace" id="workspace">
+      <aside class="sidebar" aria-label="Библиотека">
+        <div class="search-row">
+          <label class="search-field" for="searchInput">
+            <span class="search-icon" data-icon="search"></span>
+            <input id="searchInput" type="text" placeholder="Поиск в плейлисте" autocomplete="off" spellcheck="false" aria-label="Поиск по библиотеке">
+            <button id="searchClear" class="search-clear" type="button" aria-label="Очистить поиск" title="Очистить" hidden><span data-icon="x"></span></button>
+          </label>
+          <button id="sortBtn" class="icon-btn" type="button" aria-label="Сортировка" title="Сортировка" aria-haspopup="true"><span data-icon="arrow-up-down"></span></button>
+          <button id="addFolderBtn" class="icon-btn" type="button" aria-label="Добавить папку с музыкой" title="Добавить папку с музыкой"><span data-icon="folder-plus"></span></button>
+        </div>
+
+        <div id="scanBanner" class="scan-banner" hidden>
+          <span class="scan-spinner" aria-hidden="true"></span>
+          <span id="scanText" class="scan-text">Сканирование…</span>
+          <span id="scanCount" class="scan-count"></span>
+        </div>
+
+        <section class="list-area" id="listArea" aria-label="Треки">
+          <div id="trackViewport" class="track-viewport">
+            <div id="trackSpacer" class="track-spacer"></div>
+            <div id="trackRows" class="track-rows"></div>
+          </div>
+          <div id="emptyState" class="empty-state" hidden>
+            <div class="empty-icon" data-icon="music-2"></div>
+            <h2>Библиотека пуста</h2>
+            <p>Добавьте папку с музыкой — плеер прочитает теги, обложки и длительность сам.</p>
+            <button class="primary-btn" id="emptyAddBtn" type="button"><span data-icon="folder-plus"></span> Добавить папку</button>
+          </div>
+        </section>
+
+        <footer class="sidebar-footer">
+          <button id="playlistBtn" class="playlist-pill" type="button" aria-haspopup="true" aria-label="Выбрать плейлист" title="Плейлисты и папки">
+            <span class="pill-icon" data-icon="list-music"></span>
+            <span class="pill-label">Плейлист:</span>
+            <span id="playlistName" class="pill-name">Вся музыка</span>
+            <span class="pill-chevron" data-icon="chevron-down"></span>
+          </button>
+          <span id="listCount" class="list-count">Всего: 0 треков</span>
+        </footer>
+      </aside>
+
+      <main class="player-area" id="playerArea">
+        <div class="backdrop" aria-hidden="true">
+          <div class="backdrop-layer" id="bgA"></div>
+          <div class="backdrop-layer" id="bgB"></div>
+          <div class="backdrop-veil"></div>
+        </div>
+
+        <div class="player-toolbar">
+          <button id="favBtn" class="icon-btn large" type="button" aria-label="Добавить в избранное" title="В избранное" aria-pressed="false"><span data-icon="heart"></span></button>
+          <button id="moreBtn" class="icon-btn large" type="button" aria-label="Ещё" title="Ещё" aria-haspopup="true"><span data-icon="ellipsis" class="dots"></span></button>
+          <button id="fullscreenBtn" class="icon-btn large" type="button" aria-label="Полный экран" title="Полный экран"><span data-icon="maximize-2"></span></button>
+        </div>
+
+        <div class="now-playing">
+          <div class="cover-shell" id="coverShell">
+            <img id="coverImage" class="cover-image" alt="" draggable="false">
+            <div id="coverFallback" class="cover-fallback"><span data-icon="music-2"></span></div>
+          </div>
+
+          <div class="track-heading">
+            <h1 id="trackTitle">Выберите трек</h1>
+            <p id="trackArtist">Локальная музыкальная библиотека</p>
+          </div>
+
+          <div class="progress-block">
+            <input class="range seek-range" id="seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Позиция воспроизведения" disabled>
+            <div class="time-row">
+              <span id="timeCurrent">0:00</span>
+              <span id="timeTotal">0:00</span>
+            </div>
+          </div>
+
+          <div class="transport">
+            <button id="shuffleBtn" class="icon-btn transport-side" type="button" aria-label="Перемешивание" title="Перемешивание" aria-pressed="false"><span data-icon="shuffle"></span></button>
+            <button id="prevBtn" class="icon-btn transport-skip" type="button" aria-label="Предыдущий трек" title="Предыдущий трек"><span data-icon="skip-back" class="filled"></span></button>
+            <button id="playBtn" class="play-btn" type="button" aria-label="Воспроизвести" title="Воспроизвести"><span data-icon="play" class="filled"></span></button>
+            <button id="nextBtn" class="icon-btn transport-skip" type="button" aria-label="Следующий трек" title="Следующий трек"><span data-icon="skip-forward" class="filled"></span></button>
+            <button id="repeatBtn" class="icon-btn transport-side" type="button" aria-label="Повтор" title="Повтор" aria-pressed="false"><span data-icon="repeat-2"></span></button>
+          </div>
+
+          <div class="volume-row">
+            <span class="volume-icon" id="volumeIcon" aria-hidden="true" data-icon="volume-2"></span>
+            <input class="range volume-range" id="volume" type="range" min="0" max="1" value="0.8" step="0.01" aria-label="Громкость">
+            <button id="miniBtn" class="icon-btn mini-btn" type="button" aria-label="Компактный плеер" title="Компактный плеер"><span data-icon="picture-in-picture-2"></span></button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <section class="mini-view" id="miniView" aria-label="Компактный плеер" hidden>
+      <div class="mini-art">
+        <img id="miniCover" alt="" draggable="false">
+        <div id="miniFallback" class="mini-fallback"><span data-icon="music-2"></span></div>
+      </div>
+      <div class="mini-info">
+        <div id="miniTitle" class="mini-title">Выберите трек</div>
+        <div id="miniArtist" class="mini-artist">VK Player</div>
+      </div>
+      <div class="mini-controls">
+        <button id="miniPlay" class="mini-play" type="button" aria-label="Воспроизвести"><span data-icon="play" class="filled"></span></button>
+        <button id="miniNext" class="icon-btn" type="button" aria-label="Следующий трек"><span data-icon="skip-forward" class="filled"></span></button>
+        <button id="miniRestore" class="icon-btn" type="button" aria-label="Развернуть плеер" title="Развернуть"><span data-icon="maximize-2"></span></button>
+      </div>
+    </section>
+
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+    <div id="popoverRoot"></div>
+    <div id="modalRoot"></div>
+  </div>
+
+  <script src="icons.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
